@@ -206,7 +206,7 @@ impl Source for SukebeiHtmlSource {
             // 6th word in pagination description contains total number of results
             if let Some(num_results_str) = pagination.inner_html().split(' ').nth(5) {
                 if let Ok(num_results) = num_results_str.parse::<usize>() {
-                    last_page = (num_results + 74) / 75;
+                    last_page = num_results.div_ceil(75);
                     total_results = num_results;
                 }
             }
@@ -216,7 +216,7 @@ impl Source for SukebeiHtmlSource {
             .select(item_sel)
             .filter_map(|e| {
                 let cat_str = attr(e, icon_sel, "href");
-                let cat_str = cat_str.split('=').last().unwrap_or("");
+                let cat_str = cat_str.split('=').next_back().unwrap_or("");
                 let cat = Self::info().entry_from_str(cat_str);
                 let category = cat.id;
                 let icon = cat.icon.clone();
@@ -226,7 +226,7 @@ impl Source for SukebeiHtmlSource {
                     .join(&attr(e, title_sel, "href"))
                     .map(Into::into)
                     .unwrap_or("null".to_owned());
-                let id = post_link.split('/').last()?.parse::<usize>().ok()?;
+                let id = post_link.split('/').next_back()?.parse::<usize>().ok()?;
                 let id = format!("sukebei-{}", id);
                 let file_name = format!("{}.torrent", id);
 

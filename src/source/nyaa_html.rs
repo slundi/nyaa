@@ -341,7 +341,7 @@ impl Source for NyaaHtmlSource {
             // 6th word in pagination description contains total number of results
             if let Some(num_results_str) = pagination.inner_html().split(' ').nth(5) {
                 if let Ok(num_results) = num_results_str.parse::<usize>() {
-                    last_page = (num_results + 74) / 75;
+                    last_page = num_results.div_ceil(75);
                     total_results = num_results;
                 }
             }
@@ -351,7 +351,7 @@ impl Source for NyaaHtmlSource {
             .select(item_sel)
             .filter_map(|e| {
                 let cat_str = attr(e, icon_sel, "href");
-                let cat_str = cat_str.split('=').last().unwrap_or("");
+                let cat_str = cat_str.split('=').next_back().unwrap_or("");
                 let cat = Self::info().entry_from_str(cat_str);
                 let category = cat.id;
                 let icon = cat.icon.clone();
@@ -359,7 +359,7 @@ impl Source for NyaaHtmlSource {
                 let torrent = attr(e, torrent_sel, "href");
                 let id = torrent
                     .split('/')
-                    .last()?
+                    .next_back()?
                     .split('.')
                     .next()?
                     .parse::<usize>()

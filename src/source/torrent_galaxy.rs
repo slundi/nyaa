@@ -579,7 +579,7 @@ impl Source for TorrentGalaxyHtmlSource {
                 .parse::<usize>()
             {
                 if num_results != 0 || items.is_empty() {
-                    last_page = (num_results + 49) / 50;
+                    last_page = num_results.div_ceil(50);
                     total_results = num_results;
                 }
             }
